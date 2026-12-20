@@ -1,0 +1,22 @@
+.bta-privacy-links {display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;color:#cbd5e1;font:14px/1.5 system-ui,sans-serif;margin:12px 0}
+.bta-privacy-links a,.bta-privacy-links button {color:inherit;text-decoration:underline;text-underline-offset:3px}
+.bta-privacy-links button {background:none;border:0;padding:0;cursor:pointer;font:inherit}
+.bta-privacy-links button[hidden],#bta-consent[hidden],#bta-consent [hidden]{display:none!important}
+#bta-consent {box-sizing:border-box;position:fixed;z-index:1000;right:20px;bottom:20px;width:min(560px,calc(100% - 40px));max-height:calc(100vh - 40px);overflow:auto;background:#111827;color:#f1f5f9;border:1px solid #64748b;border-radius:16px;padding:20px;box-shadow:0 12px 48px #0009;font:15px/1.55 system-ui,sans-serif}
+#bta-consent * {box-sizing:border-box}
+#bta-consent h2 {margin:0 0 8px;font-size:20px;line-height:1.3;color:#f8fafc}
+#bta-consent p {margin:0 0 9px;color:#dbe3ed}
+#bta-consent a {color:#bef264;text-decoration:underline;text-underline-offset:3px}
+#bta-consent button {font:600 14px/1.35 system-ui,sans-serif;padding:11px 15px;border-radius:10px;border:1px solid #a3e635;background:#172719;color:#e5fcc8;cursor:pointer;text-align:center}
+#bta-consent button:hover {background:#28432a}
+#bta-consent button:focus-visible,.bta-privacy-links button:focus-visible,#bta-consent a:focus-visible,#bta-consent input:focus-visible{outline:3px solid #a3e635;outline-offset:3px}
+#bta-consent .bta-consent-actions {display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+#bta-consent .bta-consent-actions button {flex:1 1 125px}
+#bta-consent .bta-consent-options {border:1px solid #475569;border-radius:10px;padding:12px;margin-top:12px}
+#bta-consent .bta-consent-options label {display:flex;gap:9px;color:#e5e7eb;font:14px/1.45 system-ui,sans-serif;align-items:flex-start;margin-bottom:12px}
+#bta-consent input[type=checkbox] {margin:3px 0 0;width:20px;height:20px;accent-color:#a3e635;flex:none}
+@media(max-width:880px) {
+  #bta-consent {bottom:12px;right:12px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);padding:15px}
+  body.bta-consent-open:has(.call-sticky) #bta-consent {bottom:78px;max-height:calc(100dvh - 90px)}
+  body:has(.call-sticky) .bta-privacy-links {padding-bottom:60px}
+}

@@ -1,14 +1,6 @@
 <!DOCTYPE html>
 <html lang="no">
 <head>
-  <!-- Google Tag Manager -->
-  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-  'https://www.googletagmanager.com/gtm.js?id=GTM-P98Q99WC'+dl;f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','GTM-P98Q99WC');</script>
-  <!-- End Google Tag Manager -->
-
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
 
@@ -136,12 +128,10 @@
     }
   }
   </script>
+  <link rel="stylesheet" href="/cookie-consent.css">
+  <script defer src="/cookie-consent.js"></script>
 </head>
 <body>
-  <!-- Google Tag Manager (noscript) -->
-  <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P98Q99WC"
-  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-
   <header>
     <div class="container nav">
       <div class="logo">
@@ -367,7 +357,7 @@
             <input type="hidden" name="_site" value="btaas.no">
 
             <button class="btn primary" type="submit">Send forespørsel</button>
-            <p class="small" id="form-note">Ved å sende godtar du vår personvernerklæring og at vi kan kontakte deg om forespørselen.</p>
+            <p class="small" id="form-note">Vi bruker opplysningene dine til å besvare forespørselen. Se vår <a href="/personvern.html" style="text-decoration:underline">personvernerklæring</a>.</p>
           </form>
         </div>
         <div>
@@ -401,7 +391,7 @@
         <p class="small">© <span id="year"></span> BTA AS. Alle rettigheter forbeholdt.</p>
       </div>
       <div>
-        <p class="small">Personvern: Vi lagrer kun informasjon som er nødvendig for å besvare henvendelsen og eventuelt inngå avtale. Data deles ikke med tredjeparter uten samtykke.</p>
+        <div class="bta-privacy-links"><a href="/personvern.html">Personvernerklæring</a><button type="button" data-cookie-settings hidden>Innstillinger for informasjonskapsler</button></div>
       </div>
     </div>
   </footer>
