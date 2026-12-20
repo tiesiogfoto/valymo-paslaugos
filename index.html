@@ -184,13 +184,14 @@
               <select id="stype" required>
                 <option>Flyttevask</option>
                 <option>Hjemmerengjøring</option>
+                <option>Hyttevask</option>
                 <option>Kontorrengjøring</option>
                 <option>Byggrengjøring</option>
                 <option>Vindusvask</option>
               </select>
             </div>
             <div class="field">
-              <label for="size">Areal (m²)</label>
+              <label for="size" id="size-label">Areal (m²)</label>
               <input id="size" type="number" inputmode="decimal" min="10" step="1" placeholder="70" required />
             </div>
           </div>
@@ -210,7 +211,7 @@
             </div>
           </div>
           <button class="btn primary" type="submit">Beregn prisestimat</button>
-          <p class="small" id="est"></p>
+          <p class="small" id="est" aria-live="polite"></p>
         </form>
       </div>
     </section>
@@ -274,18 +275,18 @@
       <div class="grid cols-3">
         <div class="card item">
           <h3>Hyttevask</h3>
-          <p><strong>649 kr/time inkl. mva</strong> <span class="small">(519,20 kr eks. mva)</span></p>
+          <p><strong>725 kr/time inkl. mva</strong> <span class="small">(580 kr eks. mva)</span></p>
           <p class="small">Nordre Land • Dokka • Synnfjell • Lenningen</p>
         </div>
         <div class="card item">
           <h3>Privat renhold / hjemmevask</h3>
-          <p><strong>fra 490 kr/time inkl. mva</strong> <span class="small">(392 kr eks. mva)</span></p>
+          <p><strong>fra 575 kr/time inkl. mva</strong> <span class="small">(460 kr eks. mva)</span></p>
           <p class="small">Rabatt ved faste avtaler (ukentlig/månedlig).</p>
         </div>
         <div class="card item">
           <h3>Flyttevask / utvask</h3>
-          <p><strong>fra 106 kr/m² inkl. mva</strong> <span class="small">(85 kr eks. mva)</span></p>
-          <p class="small">Endelig pris avhenger av areal og tilstand.</p>
+          <p><strong>fra 112,50 kr/m² inkl. mva</strong> <span class="small">(90 kr eks. mva)</span></p>
+          <p class="small"><strong>Minstepris: 4 000 kr inkl. mva.</strong> Endelig pris avhenger av areal og tilstand.</p>
         </div>
       </div>
       <p class="small" id="kontakt">Alle priser er veiledende. Endelig pris avhenger av areal, tilstand, beliggenhet og spesielle ønsker.</p>
@@ -407,25 +408,54 @@
     // year
     document.getElementById('year').textContent = new Date().getFullYear();
 
-    // Simple price estimator
+    // Price estimator: use person-hours for hourly services and m² for area-based services.
     const calc = document.getElementById('calc');
     const est = document.getElementById('est');
     if (calc) {
-      calc.addEventListener('submit', (e)=>{
+      const service = document.getElementById('stype');
+      const amount = document.getElementById('size');
+      const amountLabel = document.getElementById('size-label');
+      const frequency = document.getElementById('freq');
+      const hourlyRates = { Hjemmerengjøring: 575, Hyttevask: 725 };
+      const areaRates = { Flyttevask: 112.5, Kontorrengjøring: 10, Byggrengjøring: 20, Vindusvask: 8 };
+      const discounts = { Ukentlig: 0.85, 'Annenhver uke': 0.9, Månedlig: 0.95 };
+      const formatPrice = new Intl.NumberFormat('nb-NO', { maximumFractionDigits: 2 });
+
+      function syncEstimator(clearAmount = false) {
+        const hourly = Object.hasOwn(hourlyRates, service.value);
+        const unit = hourly ? 'hours' : 'area';
+        if (clearAmount && amount.dataset.unit !== unit) amount.value = '';
+        amount.dataset.unit = unit;
+        amountLabel.textContent = hourly ? 'Arbeidstimer (persontimer)' : 'Areal (m²)';
+        amount.min = hourly ? '0.5' : '10';
+        amount.step = hourly ? '0.5' : '1';
+        amount.placeholder = hourly ? '3' : '70';
+        frequency.disabled = service.value === 'Flyttevask';
+        if (frequency.disabled) frequency.value = 'Engangsjobb';
+        est.textContent = '';
+      }
+      syncEstimator();
+      service.addEventListener('change', () => syncEstimator(true));
+      amount.addEventListener('input', () => { est.textContent = ''; });
+      frequency.addEventListener('change', () => { est.textContent = ''; });
+
+      calc.addEventListener('submit', (e) => {
         e.preventDefault();
-        const type = document.getElementById('stype').value;
-        const m2 = Number(document.getElementById('size').value || 0);
-        const freq = document.getElementById('freq').value;
-        let rate = 75; // kr/m² baseline
-        if(type === 'Hjemmerengjøring') rate = 12;   // kr/m² (omregnet)
-        if(type === 'Kontorrengjøring') rate = 10;
-        if(type === 'Byggrengjøring') rate = 20;
-        if(type === 'Vindusvask') rate = 8;
-        let total = m2 * rate;
-        if(freq === 'Ukentlig') total *= 0.85;
-        if(freq === 'Annenhver uke') total *= 0.9;
-        if(freq === 'Månedlig') total *= 0.95;
-        est.textContent = `Estimert pris: ca. ${Math.round(total)} kr (ikke bindende – endelig pris etter befaring).`;
+        const type = service.value;
+        const value = Number(amount.value);
+        if (!Number.isFinite(value) || value <= 0) return;
+        if (Object.hasOwn(hourlyRates, type)) {
+          const total = value * hourlyRates[type];
+          const agreement = frequency.value === 'Engangsjobb' ? '' : ' Pris ved fast avtale avklares individuelt.';
+          est.textContent = `Estimert pris: ${formatPrice.format(total)} kr inkl. mva (${formatPrice.format(value)} persontimer × ${hourlyRates[type]} kr/time). Ikke bindende.${agreement}`;
+        } else if (type === 'Flyttevask') {
+          const total = Math.max(4000, value * areaRates.Flyttevask);
+          est.textContent = `Estimert pris: fra ${formatPrice.format(total)} kr inkl. mva. Minstepris 4 000 kr. Endelig pris etter befaring.`;
+        } else if (Object.hasOwn(areaRates, type)) {
+          // Preserve the existing estimates for the other services.
+          const total = value * areaRates[type] * (discounts[frequency.value] || 1);
+          est.textContent = `Estimert pris: ca. ${formatPrice.format(Math.round(total))} kr (ikke bindende – endelig pris etter befaring).`;
+        }
       });
     }
 
