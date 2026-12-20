@@ -1,4 +1,4 @@
-// scripts/inject-gtm.js
+// Legacy build entry point: publish static files without injecting tracking scripts.
 import fs from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
@@ -6,30 +6,17 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const GTM_ID = "GTM-P98Q99WC";
-
 const SRC_ROOT = path.join(__dirname, "..");
 const OUT_DIR  = path.join(SRC_ROOT, "public");
 
 const EXCLUDE_DIRS = new Set([".git", "node_modules", "public", "scripts", "api"]);
 
-const gtmScript = `
-<!-- Google Tag Manager -->
-<script>
-  (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});
-  var f=d.getElementsByTagName(s)[0], j=d.createElement(s), dl=l!='dataLayer'?'&l='+l:'';
-  j.async=true; j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl; f.parentNode.insertBefore(j,f);
-  })(window,document,'script','dataLayer','${GTM_ID}');
-</script>
-<!-- End Google Tag Manager -->
-`;
-
 function ensureDir(p) { fs.mkdirSync(p, { recursive: true }); }
 
-function injectIfHtml(content) {
-  if (!content.includes("<head>")) return content;
-  if (content.includes("googletagmanager.com/gtm.js")) return content;
-  return content.replace("<head>", `<head>\n${gtmScript}`);
+function verifyHtml(content, src) {
+  if (/googletagmanager\.com\/(?:gtm\.js|gtag\/js|ns\.html)/i.test(content))
+    throw new Error("Unconditional tracking snippet is not allowed: " + src);
+  return content;
 }
 
 function copyTree(srcDir, outDir) {
@@ -47,10 +34,10 @@ function copyTree(srcDir, outDir) {
       const isHtml = e.name.toLowerCase().endsWith(".html");
       if (isHtml) {
         const content = fs.readFileSync(src, "utf8");
-        const updated = injectIfHtml(content);
+        const updated = verifyHtml(content, src);
         ensureDir(path.dirname(dst));
         fs.writeFileSync(dst, updated, "utf8");
-        console.log(`Inserted GTM into: ${path.relative(SRC_ROOT, src)}`);
+        console.log(`Copied HTML without tracking injection: ${path.relative(SRC_ROOT, src)}`);
       } else {
         ensureDir(path.dirname(dst));
         fs.copyFileSync(src, dst);
